@@ -1,87 +1,110 @@
 package com.example;
 
+import java.lang.reflect.Array;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 import java.util.Stack;
 
 public class Main {
-    public static boolean isNumber(String string){
-        try{
+    public static boolean isNumber(String string) {
+        try {
             Float.parseFloat(string);
             return true;
-        } catch (NumberFormatException  e) {
-            return  false;
+        } catch (NumberFormatException e) {
+            return false;
         }
     }
-    public static void main(){
 
-        boolean loopFlag = true;
+    public static void main() {
+
+
         Scanner scanner = new Scanner(System.in);
-        String[] validOperations = {""};
+        ArrayList<String> operations = new ArrayList<>(List.of("-", "+", "/", "*", "="));
+        Stack<String> inputHistory = new Stack<>();
+
         IO.println("Enter your digit followed by your operator when you want to get the answer enter =");
 
-        Stack<String> operationHistory = new Stack<>();
+        while (true) {
 
-        while(loopFlag){
-
-            if( !operationHistory.isEmpty() && isNumber(operationHistory.lastElement()) ){
+            if (!inputHistory.isEmpty() && isNumber(inputHistory.lastElement())) {
                 IO.print("Enter Operation: ");
-            }else{
+            } else {
                 IO.print("Enter Digit: ");
-
             }
-            // TODO: CHECK USER INPUT
+
             String userInput = scanner.nextLine();
 
+// check user inputs
+
+            // ensure that user is entering valid digits or operations
+            if (!isNumber(userInput) && !operations.contains(userInput)) {
+                IO.println("Invalid Operation ");
+                continue;
+            }
+            // this is gross
+            if (!inputHistory.isEmpty() && operations.contains(inputHistory.lastElement()) && operations.contains(userInput)) {
+                IO.println("Invalid Operation ");
+                continue;
+            }
+
+            inputHistory.push(userInput);
+
+            for (String el : inputHistory) {
+                IO.print(el + " ");
+            }
+
+            IO.println();
 
 
+            // Add up history
+            if (userInput.contains("=")) {
 
-            operationHistory.push(userInput);
+                double total = 0;
 
-            if(userInput.contains("=")){
+                String currentOperation = "";
 
-                int sum = 0;
-                String operation = null;
+                for (int element = 0; element < inputHistory.size(); element++) {
 
-                for (int element = 0; element < operationHistory.size(); element++){
+                    String currentElement = inputHistory.get(element);
 
-                    String currentElement = operationHistory.get(element);
+                    if (element == 0) {
 
-                    if ( element == 0){
-
-                        sum += Float.parseFloat(currentElement);
+                        total = Float.parseFloat(currentElement);
                         continue;
 
                     }
-                    if (isNumber(currentElement )){
-                        switch (operation){
+
+                    //
+                    if (isNumber(currentElement)) {
+                        switch (currentOperation) {
                             case "+":
-                                sum += Float.parseFloat(currentElement);
+                                total += Float.parseFloat(currentElement);
                                 break;
                             case "-":
-                                sum -= Float.parseFloat(currentElement);
-
+                                total -= Float.parseFloat(currentElement);
                                 break;
                             case "*":
-                                sum *= Float.parseFloat(currentElement);
-
+                                total *= Float.parseFloat(currentElement);
                                 break;
                             case "/":
-                                sum /= Float.parseFloat(currentElement);
-
+                                total /= Float.parseFloat(currentElement);
                                 break;
                             case "%":
-                                sum %= Float.parseFloat(currentElement);
-
+                                total %= Float.parseFloat(currentElement);
                                 break;
 
                         }
-                    }else{
-                       operation = currentElement;
+                    } else {
+                        currentOperation = currentElement;
                     }
                 }
-                IO.println(sum);
-                loopFlag = false;
+                IO.println(total);
+                IO.println("Operation Complete");
+                inputHistory.clear();
+                IO.println();
+                IO.println();
+
             }
 
         }
